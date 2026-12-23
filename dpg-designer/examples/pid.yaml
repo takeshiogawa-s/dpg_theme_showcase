@@ -1,0 +1,128 @@
+# PID調整（DPG Designerで生成）
+# 表示するには: python dpg_yaml.py ui.yaml
+dpg_designer: 1
+
+viewport:
+  title: PID調整
+  width: 1060
+  height: 660
+  clear_color: [15, 20, 21]
+
+font:
+  japanese: true
+  size: 16
+
+theme:
+  preset: material3
+  seed: [0, 105, 110]
+  dark: true
+
+windows:
+  - type: window
+    tag: win_main
+    label: PID調整
+    primary: true
+    children:
+      - type: group
+        horizontal: true
+        children:
+          - type: child_window
+            tag: pnl_gain
+            width: 300
+            height: -1
+            children:
+              - type: separator
+                label: 目標値
+              - type: slider_float
+                tag: sld_target
+                label: 目標
+                width: 190
+                default_value: 50
+                format: "%.1f"
+                callback: on_target
+              - type: separator
+                label: ゲイン
+              - type: input_float
+                tag: num_kp
+                label: Kp
+                width: 190
+                default_value: 1.2
+                format: "%.2f"
+                callback: on_gain
+              - type: input_float
+                tag: num_ki
+                label: Ki
+                width: 190
+                default_value: 0.35
+                format: "%.2f"
+                step: 0.05
+                callback: on_gain
+              - type: input_float
+                tag: num_kd
+                label: Kd
+                width: 190
+                default_value: 0.08
+                format: "%.2f"
+                step: 0.01
+                callback: on_gain
+              - type: separator
+                label: 制限
+              - type: input_int
+                tag: num_limit
+                label: "出力上限 [%]"
+                width: 150
+                default_value: 100
+                max_clamped: true
+                callback: on_limit
+              - type: input_int
+                tag: num_cycle
+                label: "周期 [ms]"
+                width: 150
+                default_value: 10
+                min_value: 1
+                min_clamped: true
+                callback: on_cycle
+              - type: checkbox
+                tag: chk_windup
+                label: 積分の飽和を防ぐ
+                default_value: true
+                callback: on_windup
+              - type: spacer
+                height: 6
+              - type: button
+                tag: btn_apply
+                label: 適用
+                width: -1
+                callback: on_apply
+              - type: button
+                tag: btn_reset
+                label: 初期値に戻す
+                width: -1
+                callback: on_reset
+                button_style: outlined
+              - type: button
+                tag: btn_emergency
+                label: 出力を停止
+                width: -1
+                callback: on_emergency
+                button_color: [158, 48, 52]
+          - type: group
+            children:
+              - type: plot
+                tag: plt_response
+                width: -1
+                height: -230
+                x_label: "時間 [s]"
+                y_label: 値
+                series: [目標値, 現在値]
+                legend: true
+                no_title: true
+              - type: plot
+                tag: plt_output
+                width: -1
+                height: -1
+                x_label: "時間 [s]"
+                y_label: "操作量 [%]"
+                series: [出力]
+                legend: true
+                no_title: true
